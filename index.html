@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Midwest Powerwash Pros — CRM</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 14px; background: #f5f4f0; color: #1a1a18; min-height: 100vh; }
+header { background: #1a1a18; color: #fff; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; }
+header h1 { font-size: 16px; font-weight: 500; }
+header span { font-size: 12px; color: #888; }
+.nav { background: #fff; border-bottom: 1px solid #e8e6e0; padding: 0 20px; display: flex; align-items: center; flex-wrap: wrap; }
+.nav button { padding: 14px 15px; border: none; background: none; font-size: 13px; color: #666; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: inherit; transition: all 0.15s; white-space: nowrap; }
+.nav button:hover { color: #1a1a18; }
+.nav button.active { color: #1a1a18; border-bottom-color: #1a1a18; font-weight: 500; }
+.nav .export-btn { margin-left: auto; padding: 8px 14px; border: 1px solid #d0cec8 !important; border-bottom: 1px solid #d0cec8 !important; border-radius: 8px; background: none; font-size: 12px; color: #444; cursor: pointer; font-family: inherit; }
+.nav .export-btn:hover { background: #f5f4f0; }
+.main { max-width: 880px; margin: 0 auto; padding: 24px 20px; }
+.section { display: none; } .section.active { display: block; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 24px; }
+.stat { background: #fff; border-radius: 10px; border: 1px solid #e8e6e0; padding: 16px 18px; }
+.stat-label { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+.stat-val { font-size: 24px; font-weight: 600; }
+.stat-sub { font-size: 11px; color: #aaa; margin-top: 3px; }
+.card { background: #fff; border: 1px solid #e8e6e0; border-radius: 10px; padding: 16px 18px; margin-bottom: 10px; transition: border-color 0.15s; }
+.card:hover { border-color: #ccc; }
+.card.done { opacity: 0.55; }
+.card-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.card-title { font-weight: 600; font-size: 14px; margin-bottom: 3px; }
+.card-sub { font-size: 12px; color: #777; }
+.card-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+.meta { display: flex; gap: 12px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
+.meta span { font-size: 12px; color: #666; }
+.note-text { font-size: 12px; color: #888; margin-top: 6px; font-style: italic; }
+.tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+.badge-blue { background: #e8f0fe; color: #1a56b0; }
+.badge-green { background: #e6f4ea; color: #1e7e34; }
+.badge-amber { background: #fef3cd; color: #856404; }
+.badge-red { background: #fde8e8; color: #c0392b; }
+.badge-teal { background: #e0f5f5; color: #0e6b6b; }
+.badge-orange { background: #fff0e0; color: #b45309; }
+.badge-gray { background: #f1f0ec; color: #555; }
+.badge-purple { background: #f0ebfe; color: #5b21b6; }
+.btn { padding: 8px 14px; border-radius: 8px; border: 1px solid #ddd; background: #fff; font-size: 13px; cursor: pointer; font-family: inherit; transition: all 0.15s; white-space: nowrap; color: #1a1a18; }
+.btn:hover { background: #f5f4f0; }
+.btn-primary { background: #1a1a18; color: #fff; border-color: #1a1a18; }
+.btn-primary:hover { background: #333; }
+.btn-green { background: #1e7e34; color: #fff; border-color: #1e7e34; }
+.btn-green:hover { background: #166128; }
+.btn-sm { padding: 5px 11px; font-size: 12px; }
+.btn-danger { color: #c0392b; border-color: #f5c6c6; }
+.btn-danger:hover { background: #fff5f5; }
+.btn-remove { background: none; border: none; color: #c0392b; cursor: pointer; font-size: 18px; line-height: 1; padding: 0 4px; }
+.topbar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+.topbar input, .topbar select { padding: 9px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; font-family: inherit; background: #fff; }
+.topbar input { flex: 1; min-width: 160px; }
+.section-title { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; }
+.empty { text-align: center; padding: 40px 20px; color: #aaa; font-size: 13px; }
+.empty p { margin-bottom: 4px; }
+.divider { border: none; border-top: 1px solid #e8e6e0; margin: 20px 0; }
+.month-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-bottom: 24px; }
+.month-tile { background: #fff; border: 1px solid #e8e6e0; border-radius: 10px; padding: 14px 16px; cursor: pointer; transition: all 0.15s; }
+.month-tile:hover { border-color: #aaa; }
+.month-tile.current { border-color: #1a1a18; border-width: 2px; }
+.month-tile-label { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+.month-tile.current .month-tile-label { color: #1a1a18; font-weight: 600; }
+.month-tile-val { font-size: 20px; font-weight: 700; }
+.month-tile-sub { font-size: 11px; color: #aaa; margin-top: 4px; }
+.modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 200; align-items: center; justify-content: center; padding: 16px; }
+.modal-bg.open { display: flex; }
+.modal { background: #fff; border-radius: 12px; padding: 24px; width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+.modal h3 { font-size: 16px; font-weight: 600; margin-bottom: 18px; }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 12px; color: #666; margin-bottom: 5px; font-weight: 500; }
+.field input, .field select, .field textarea { width: 100%; padding: 9px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; font-family: inherit; background: #fff; color: #1a1a18; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: #888; }
+.field textarea { min-height: 68px; resize: vertical; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid #eee; }
+.required { color: #c0392b; }
+.fleet-builder { border: 1px solid #e8e6e0; border-radius: 8px; padding: 12px; margin-bottom: 14px; background: #fafaf8; }
+.fleet-header { font-size: 12px; font-weight: 600; color: #555; margin-bottom: 10px; }
+.fleet-row { display: grid; grid-template-columns: 1.8fr 0.6fr 1.2fr 0.8fr auto; gap: 6px; align-items: center; margin-bottom: 8px; }
+.fleet-row-head span { font-size: 11px; color: #999; font-weight: 500; }
+.fleet-row input, .fleet-row select { padding: 6px 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 12px; font-family: inherit; width: 100%; }
+.fleet-total-row { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid #e8e6e0; margin-top: 4px; }
+.fleet-total-label { font-size: 12px; color: #666; }
+.fleet-total-val { font-size: 15px; font-weight: 700; }
+.svc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; padding: 6px 0; }
+.svc-grid label { display: flex; align-items: center; gap: 7px; font-size: 13px; cursor: pointer; padding: 4px 0; }
+.svc-grid input[type=checkbox] { width: 15px; height: 15px; accent-color: #1a1a18; flex-shrink: 0; }
+.checklist-price { font-size: 15px; font-weight: 700; white-space: nowrap; }
+@media (max-width: 540px) {
+  .field-row { grid-template-columns: 1fr; }
+  .fleet-row { grid-template-columns: 1fr 1fr; }
+  .fleet-row-head { display: none; }
+  .card-actions { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Midwest Powerwash Pros</h1>
+  <span id="last-saved"></span>
+</header>
+<div class="nav">
+  <button class="active" onclick="showTab('dashboard')">Dashboard</button>
+  <button onclick="showTab('customers')">Customers</button>
+  <button onclick="showTab('jobs')">Jobs</button>
+  <button onclick="showTab('recurring')">Recurring</button>
+  <button onclick="showTab('revenue')">Revenue</button>
+  <button class="export-btn" onclick="exportData()">Export CSV ↗</button>
+</div>
+<div class="main">
+
+  <div id="dashboard" class="section active">
+    <div class="stats" id="dash-stats"></div>
+    <div class="section-title">This month — recurring</div>
+    <div id="dash-this-month"></div>
+    <hr class="divider">
+    <div class="section-title">Recent one-off jobs</div>
+    <div id="dash-recent"></div>
+  </div>
+
+  <div id="customers" class="section">
+    <div class="topbar">
+      <input type="text" id="cust-search" placeholder="Search customers..." oninput="renderCustomers()">
+      <select id="cust-type-filter" onchange="renderCustomers()">
+        <option value="">All types</option>
+        <option>Residential</option><option>Commercial</option><option>Fleet</option><option>Recurring</option>
+      </select>
+      <button class="btn btn-primary" onclick="openModal('customer')">+ Add customer</button>
+    </div>
+    <div id="cust-list"></div>
+  </div>
+
+  <div id="jobs" class="section">
+    <div class="topbar">
+      <input type="text" id="job-search" placeholder="Search jobs..." oninput="renderJobs()">
+      <select id="job-filter" onchange="renderJobs()">
+        <option value="">All statuses</option>
+        <option>Scheduled</option><option>In progress</option><option>Completed</option><option>Invoiced</option><option>Paid</option><option>Cancelled</option>
+      </select>
+      <button class="btn btn-primary" onclick="openModal('job')">+ Add job</button>
+    </div>
+    <div id="job-list"></div>
+  </div>
+
+  <div id="recurring" class="section">
+    <div class="topbar">
+      <div style="flex:1;font-size:13px;color:#666;">Check off each account when you collect for the month.</div>
+      <select id="recur-filter" onchange="renderRecurring()">
+        <option value="">All frequencies</option>
+        <option>Weekly</option>
+        <option>Bi-weekly</option>
+        <option>Monthly</option>
+        <option>Bi-monthly</option>
+        <option>Quarterly</option>
+        <option>Bi-annual</option>
+        <option>Annually</option>
+      </select>
+      <button class="btn btn-primary" onclick="openModal('account')">+ Add account</button>
+    </div>
+    <div class="section-title" id="recur-month-label"></div>
+    <div id="recur-checklist"></div>
+  </div>
+
+  <div id="revenue" class="section">
+    <div class="stats" id="rev-stats"></div>
+    <div class="section-title">Pending invoices</div>
+    <div id="pending-invoices"></div>
+    <hr class="divider">
+    <div class="section-title">Monthly breakdown — click a month for detail</div>
+    <div class="month-grid" id="month-grid"></div>
+    <div id="month-detail"></div>
+  </div>
+
+</div>
+<div class="modal-bg" id="modal-bg" onclick="closeModalBg(event)">
+  <div class="modal" id="modal-content"></div>
+</div>
+<script>
+const SERVICES = ['House softwash','Concrete cleaning','Driveway cleaning','Window cleaning','Deck/fence restoration','Dumpster pad','Fleet wash','Roof wash','Gutter cleaning','Fence softwash','Other'];
+const STATUSES = ['Scheduled','In progress','Completed','Invoiced','Paid','Cancelled'];
+const STATUS_BADGE = {Scheduled:'badge-blue','In progress':'badge-amber',Completed:'badge-teal',Invoiced:'badge-orange',Paid:'badge-green',Cancelled:'badge-red'};
+const FLEET_TYPES = ['Trailer/Semi/Charter','Straight truck','Box truck','Sprinter van','Pickup truck/Personal vehicle'];
+const FLEET_SVCS = ['Exterior only','Interior only','Exterior + Interior'];
+const FREQUENCIES = ['Weekly','Bi-weekly','Monthly','Bi-monthly','Quarterly','Bi-annual','Annually'];
+
+let db = {customers:[],jobs:[],accounts:[],entries:[]};
+let editId = null, modalType = null, fleetRowCount = 0;
+
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzQZwrUHTtX1RgHNjqEWsSxVhpCMYV9vR30eZ6TTz9ivP2tibEgBxMhNNNDNXzaa1EiJA/exec';
+
+function save() {
+  try { localStorage.setItem('mwp_crm_v3', JSON.stringify(db)); } catch(e){}
+  const n = new Date();
+  document.getElementById('last-saved').textContent = 'Saving...';
+  fetch(SCRIPT_URL, {
+    method: 'POST',
+    body: JSON.stringify(db)
+  }).then(r=>r.json()).then(r=>{
+    document.getElementById('last-saved').textContent = 'Saved '+n.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  }).catch(err=>{
+    document.getElementById('last-saved').textContent = 'Save failed — check connection';
+  });
+}
+
+function load() {
+  try { const d=localStorage.getItem('mwp_crm_v3'); if(d) db=JSON.parse(d); } catch(e){}
+  if(!db.accounts) db.accounts=[];
+  if(!db.entries) db.entries=[];
+}
+
+async function loadFromCloud() {
+  document.getElementById('last-saved').textContent = 'Loading...';
+  try {
+    const r = await fetch(SCRIPT_URL);
+    const data = await r.json();
+    if(data && data.customers) {
+      db = data;
+      if(!db.accounts) db.accounts=[];
+      if(!db.entries) db.entries=[];
+      try { localStorage.setItem('mwp_crm_v3', JSON.stringify(db)); } catch(e){}
+      document.getElementById('last-saved').textContent = 'Loaded from cloud ✓';
+    } else {
+      document.getElementById('last-saved').textContent = 'No cloud data yet';
+    }
+  } catch(err) {
+    document.getElementById('last-saved').textContent = 'Offline — using local data';
+  }
+  render();
+}
+function uid() { return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function currentMonth() { return new Date().toISOString().slice(0,7); }
+function monthLabel(ym) { const [y,m]=ym.split('-'); return new Date(parseInt(y),parseInt(m)-1,1).toLocaleString('default',{month:'long',year:'numeric'}); }
+function custName(id) { const c=db.customers.find(x=>x.id===id); return c?(c.company?c.name+' ('+c.company+')':c.name):'Unknown'; }
+function escH(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function g(id) { return (document.getElementById(id)||{value:''}).value.trim(); }
+function recurRevForMonth(ym) { return db.entries.filter(e=>e.month===ym&&e.status==='Paid').reduce((s,e)=>s+(parseFloat(e.price)||0),0); }
+function jobRevForMonth(ym) { return db.jobs.filter(j=>j.status==='Paid'&&(j.date||'').slice(0,7)===ym).reduce((s,j)=>s+(parseFloat(j.price)||0),0); }
+function allMonths() {
+  const ms=new Set();
+  db.entries.forEach(e=>ms.add(e.month));
+  db.jobs.filter(j=>j.status==='Paid'&&j.date).forEach(j=>ms.add(j.date.slice(0,7)));
+  ms.add(currentMonth());
+  return [...ms].sort().reverse();
+}
+
+function showTab(t) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav button:not(.export-btn)').forEach(b=>b.classList.remove('active'));
+  document.getElementById(t).classList.add('active');
+  const tabs=['dashboard','customers','jobs','recurring','revenue'];
+  const btns=document.querySelectorAll('.nav button:not(.export-btn)');
+  if(btns[tabs.indexOf(t)]) btns[tabs.indexOf(t)].classList.add('active');
+  render();
+}
+function render() { renderDashboard(); renderCustomers(); renderJobs(); renderRecurring(); renderRevenue(); }
+
+function renderDashboard() {
+  const cm=currentMonth();
+  const allTimeR=db.entries.filter(e=>e.status==='Paid').reduce((s,e)=>s+(parseFloat(e.price)||0),0);
+  const allTimeJ=db.jobs.filter(j=>j.status==='Paid').reduce((s,j)=>s+(parseFloat(j.price)||0),0);
+  const thisR=recurRevForMonth(cm), thisJ=jobRevForMonth(cm);
+  const recurDone=db.entries.filter(e=>e.month===cm&&['Completed','Invoiced','Paid'].includes(e.status)).length;
+  const recurTotal=db.accounts.filter(a=>a.active!==false).length;
+  document.getElementById('dash-stats').innerHTML=`
+    <div class="stat"><div class="stat-label">All-time revenue</div><div class="stat-val">$${(allTimeR+allTimeJ).toLocaleString()}</div></div>
+    <div class="stat"><div class="stat-label">${monthLabel(cm)}</div><div class="stat-val">$${(thisR+thisJ).toLocaleString()}</div><div class="stat-sub">$${thisR.toLocaleString()} recurring · $${thisJ.toLocaleString()} one-off</div></div>
+    <div class="stat"><div class="stat-label">Open jobs</div><div class="stat-val">${db.jobs.filter(j=>!['Paid','Cancelled'].includes(j.status)).length}</div></div>
+    <div class="stat"><div class="stat-label">Recurring this month</div><div class="stat-val">${recurDone}/${recurTotal}</div><div class="stat-sub">accounts completed</div></div>
+  `;
+  const ff=(document.getElementById('recur-filter')||{value:''}).value;
+  const accounts=db.accounts.filter(a=>a.active!==false&&(!ff||a.frequency===ff));
+  const tmEl=document.getElementById('dash-this-month');
+  if(!accounts.length) { tmEl.innerHTML='<div class="empty"><p>No recurring accounts set up yet.</p></div>'; }
+  else {
+    tmEl.innerHTML=accounts.map(a=>{
+      const entry=db.entries.find(e=>e.accountId===a.id&&e.month===cm);
+      const done=!!entry;
+      return `<div class="card ${done?'done':''}">
+        <div class="card-row">
+          <div style="flex:1;min-width:0;">
+            <div class="card-title">${escH(custName(a.customerId))}</div>
+            <div class="card-sub">${escH(a.services||'')} · ${escH(a.frequency||'')}</div>
+            ${done?`<div class="meta"><span>💰 $${parseFloat(entry.price).toLocaleString()}</span><span><span class="badge ${entry.status==='Paid'?'badge-green':entry.status==='Invoiced'?'badge-orange':'badge-teal'}">${entry.status||'Completed'}</span></span></div>`:''}
+          </div>
+          <div class="card-actions">
+            ${!done?`<button class="btn btn-sm btn-green" onclick="openCompleteModal('${a.id}')">Complete</button>`:
+            `<span class="badge badge-green">✓ Done</span><button class="btn btn-sm" onclick="openCompleteModal('${a.id}')">Edit</button>`}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  const recent=[...db.jobs].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,5);
+  document.getElementById('dash-recent').innerHTML=recent.length?recent.map(j=>buildJobCard(j,true)).join(''):'<div class="empty"><p>No one-off jobs yet.</p></div>';
+}
+
+function renderCustomers() {
+  const q=(document.getElementById('cust-search')||{value:''}).value.toLowerCase();
+  const tf=(document.getElementById('cust-type-filter')||{value:''}).value;
+  const list=db.customers.filter(c=>{
+    const mq=!q||c.name.toLowerCase().includes(q)||(c.company||'').toLowerCase().includes(q)||(c.address||'').toLowerCase().includes(q)||(c.phone||'').includes(q);
+    return mq&&(!tf||c.type===tf);
+  });
+  const el=document.getElementById('cust-list');
+  if(!el) return;
+  if(!list.length){el.innerHTML=`<div class="empty"><p>${q||tf?'No results.':'No customers yet.'}</p><p>Click "+ Add customer" to get started.</p></div>`;return;}
+  el.innerHTML=list.map(c=>{
+    const jobs=db.jobs.filter(j=>j.customerId===c.id);
+    const acctIds=db.accounts.filter(a=>a.customerId===c.id).map(a=>a.id);
+    const entries=db.entries.filter(e=>acctIds.includes(e.accountId));
+    const lifetime=jobs.filter(j=>j.status==='Paid').reduce((s,j)=>s+(parseFloat(j.price)||0),0)+entries.reduce((s,e)=>s+(parseFloat(e.price)||0),0);
+    const hasAcct=db.accounts.some(a=>a.customerId===c.id&&a.active!==false);
+    return `<div class="card"><div class="card-row"><div style="flex:1;min-width:0;">
+      <div class="card-title">${escH(c.name)}${c.company?` <span style="font-size:12px;color:#666;font-weight:400;">· ${escH(c.company)}</span>`:''}
+        ${c.type?`<span class="badge badge-gray" style="margin-left:6px;">${c.type}</span>`:''}
+        ${hasAcct?`<span class="badge badge-purple" style="margin-left:4px;">Recurring</span>`:''}
+      </div>
+      <div class="card-sub">${[c.phone,c.email,c.address,c.city].filter(Boolean).map(escH).join(' · ')}</div>
+      <div class="meta"><span>${jobs.length} job${jobs.length!==1?'s':''}</span>${lifetime?`<span>$${lifetime.toLocaleString()} lifetime</span>`:''}</div>
+      ${c.notes?`<div class="note-text">${escH(c.notes)}</div>`:''}
+    </div><div class="card-actions">
+      <button class="btn btn-sm" onclick="openModal('customer','${c.id}')">Edit</button>
+      <button class="btn btn-sm btn-primary" onclick="openModal('job',null,'${c.id}')">+ Job</button>
+      <button class="btn btn-sm btn-danger" onclick="deleteCustomer('${c.id}')">Del</button>
+    </div></div></div>`;
+  }).join('');
+}
+
+function buildJobCard(j,compact=false) {
+  const c=db.customers.find(x=>x.id===j.customerId);
+  const svcs=Array.isArray(j.services)?j.services.join(', '):(j.service||'');
+  return `<div class="card"><div class="card-row"><div style="flex:1;min-width:0;">
+    <div class="card-title">${escH(svcs)}</div>
+    <div class="card-sub">${c?escH(c.name):''}${c&&c.address?' · '+escH(c.address):''}</div>
+    <div class="meta">
+      ${j.date?`<span>📅 ${j.date}</span>`:''}
+      ${j.price?`<span>💰 $${parseFloat(j.price).toLocaleString()}</span>`:''}
+      <span><span class="badge ${STATUS_BADGE[j.status]||'badge-gray'}">${j.status}</span></span>
+      ${j.sqft?`<span>${escH(j.sqft)}</span>`:''}
+    </div>
+    ${j.fleetRows&&j.fleetRows.length?`<div class="note-text" style="font-style:normal;">${j.fleetRows.map(r=>`${r.qty}× ${r.type} (${r.svc}) @ $${r.rate}`).join(' · ')}</div>`:''}
+    ${j.notes?`<div class="note-text">${escH(j.notes)}</div>`:''}
+  </div>${!compact?`<div class="card-actions">
+    ${j.status==='Completed'?`<button class="btn btn-sm badge-orange" style="border:1px solid #f0c080;" data-action="invoice-job" data-id="${j.id}">Send invoice</button>`:''}
+    ${j.status==='Invoiced'?`<button class="btn btn-sm btn-green" data-action="paid-job" data-id="${j.id}">Mark paid</button>`:''}
+    ${!['Completed','Invoiced','Paid','Cancelled'].includes(j.status)?`<button class="btn btn-sm btn-green" data-action="paid-job" data-id="${j.id}">Mark paid</button>`:''}
+    <button class="btn btn-sm" data-action="edit-job" data-id="${j.id}">Edit</button>
+    <button class="btn btn-sm btn-danger" data-action="delete-job" data-id="${j.id}">Del</button>
+  </div>`:''}
+  </div></div>`;
+}
+
+function renderJobs() {
+  const q=(document.getElementById('job-search')||{value:''}).value.toLowerCase();
+  const sf=(document.getElementById('job-filter')||{value:''}).value;
+  const list=db.jobs.filter(j=>{
+    const c=db.customers.find(x=>x.id===j.customerId);
+    const sv=Array.isArray(j.services)?j.services.join(' '):(j.service||'');
+    return (!q||sv.toLowerCase().includes(q)||(c&&c.name.toLowerCase().includes(q))||(j.notes||'').toLowerCase().includes(q))&&(!sf||j.status===sf);
+  }).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const el=document.getElementById('job-list');
+  if(!el) return;
+  el.innerHTML=list.length?list.map(j=>buildJobCard(j)).join(''):`<div class="empty"><p>${q||sf?'No results.':'No jobs yet.'}</p></div>`;
+}
+
+function markJobPaid(id) {
+  const j=db.jobs.find(x=>x.id===id);
+  if(!j) return;
+  j.status='Paid';
+  if(!j.date) j.date=new Date().toISOString().slice(0,10);
+  save(); render();
+}
+function markJobInvoiced(id) {
+  const j=db.jobs.find(x=>x.id===id);
+  if(!j) return;
+  j.status='Invoiced';
+  save(); render();
+}
+
+function renderRecurring() {
+  const cm=currentMonth();
+  const lbl=document.getElementById('recur-month-label');
+  if(lbl) lbl.textContent=monthLabel(cm);
+  const el=document.getElementById('recur-checklist');
+  if(!el) return;
+  const ff=(document.getElementById('recur-filter')||{value:''}).value;
+  const accounts=db.accounts.filter(a=>a.active!==false&&(!ff||a.frequency===ff));
+  if(!accounts.length){el.innerHTML='<div class="empty"><p>No recurring accounts yet.</p><p>Click "+ Add account" to set one up.</p></div>';return;}
+  el.innerHTML=accounts.map(a=>{
+    const entry=db.entries.find(e=>e.accountId===a.id&&e.month===cm);
+    const done=!!entry;
+    const c=db.customers.find(x=>x.id===a.customerId);
+    return `<div class="card ${entry&&entry.status==='Paid'?'done':''}"><div class="card-row"><div style="flex:1;min-width:0;">
+      <div class="card-title">${escH(custName(a.customerId))} <span class="badge badge-purple">Recurring</span></div>
+      <div class="card-sub">${escH(a.services||'')} · ${escH(a.frequency||'')}${c&&c.address?' · '+escH(c.address):''}</div>
+      ${done?`<div class="meta">
+        <span>💰 $${parseFloat(entry.price).toLocaleString()}</span>
+        <span><span class="badge ${entry.status==='Paid'?'badge-green':entry.status==='Invoiced'?'badge-orange':'badge-teal'}">${entry.status||'Completed'}</span></span>
+        ${entry.notes?`<span>${escH(entry.notes)}</span>`:''}
+      </div>`:''}
+      ${done&&entry.fleetRows&&entry.fleetRows.length?`<div class="note-text" style="font-style:normal;">${entry.fleetRows.map(r=>`${r.qty}× ${r.type} (${r.svc}) @ $${r.rate}`).join(' · ')}</div>`:''}
+    </div><div class="card-actions">
+      ${!done
+        ? `<button class="btn btn-sm btn-green" onclick="openCompleteModal('${a.id}')">Log visit</button>`
+        : entry.status==='Completed'
+          ? `<button class="btn btn-sm" style="background:#fff0e0;border-color:#f0c080;color:#b45309;" onclick="setEntryStatus('${a.id}','Invoiced')">Invoice sent</button>
+             <button class="btn btn-sm" onclick="openCompleteModal('${a.id}')">Edit</button>
+             <button class="btn btn-sm btn-danger" onclick="uncompleteEntry('${a.id}')">Undo</button>`
+          : entry.status==='Invoiced'
+          ? `<button class="btn btn-sm btn-green" onclick="setEntryStatus('${a.id}','Paid')">Mark paid</button>
+             <button class="btn btn-sm" onclick="openCompleteModal('${a.id}')">Edit</button>
+             <button class="btn btn-sm btn-danger" onclick="uncompleteEntry('${a.id}')">Undo</button>`
+          : `<span class="badge badge-green">✓ Paid</span>
+             <button class="btn btn-sm" onclick="openCompleteModal('${a.id}')">Edit</button>
+             <button class="btn btn-sm btn-danger" onclick="uncompleteEntry('${a.id}')">Undo</button>`
+      }
+      <button class="btn btn-sm" onclick="openModal('account','${a.id}')">⚙</button>
+      <button class="btn btn-sm btn-danger" onclick="deleteAccount('${a.id}')">Del</button>
+    </div></div></div>`;
+  }).join('');
+}
+
+function openCompleteModal(accountId) {
+  const a=db.accounts.find(x=>x.id===accountId);
+  if(!a) return;
+  const cm=currentMonth();
+  const existing=db.entries.find(e=>e.accountId===accountId&&e.month===cm);
+  const rows=existing?existing.fleetRows:(a.defaultFleetRows||[]);
+  fleetRowCount=0;
+  const isFleet=(a.services||'').toLowerCase().includes('fleet');
+  const mc=document.getElementById('modal-content');
+  mc.innerHTML=`<h3>Complete — ${escH(custName(a.customerId))}</h3>
+    <p style="font-size:12px;color:#888;margin-bottom:16px;">${monthLabel(cm)} · ${escH(a.services||'')} · ${escH(a.frequency||'')}</p>
+    ${isFleet?`<div class="field"><label>Fleet vehicles</label><div class="fleet-builder" id="fleet-builder">
+      <div class="fleet-row fleet-row-head"><span>Vehicle type</span><span>Qty</span><span>Service</span><span>$/unit</span><span></span></div>
+      <div id="fleet-rows"></div>
+      <button class="btn btn-sm" style="margin-top:4px;" onclick="addFleetRow()">+ Add vehicle type</button>
+      <div class="fleet-total-row"><span class="fleet-total-label">Total:</span><span class="fleet-total-val" id="fleet-total">$0.00</span></div>
+    </div></div>`:''}
+    <div class="field"><label>Amount collected ($) <span class="required">*</span></label><input type="number" id="f-price" value="${existing?existing.price:(a.defaultPrice||'')}" placeholder="0" min="0"></div>
+    <div class="field"><label>Notes (optional)</label><textarea id="f-notes" placeholder="Anything different this visit...">${existing?(existing.notes||''):''}</textarea></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-green" onclick="saveEntry('${accountId}')">Save &amp; mark complete</button>
+    </div>`;
+  modalType='complete';
+  document.getElementById('modal-bg').classList.add('open');
+  if(isFleet) { setTimeout(()=>{ rows.length?rows.forEach(r=>addFleetRow(r)):addFleetRow(); calcFleetTotal(); },30); }
+}
+
+function saveEntry(accountId) {
+  const price=g('f-price');
+  if(!price){alert('Enter the amount collected.');return;}
+  const cm=currentMonth();
+  const existing=db.entries.find(e=>e.accountId===accountId&&e.month===cm);
+  const fleetRows=document.getElementById('fleet-rows')?getFleetRows():[];
+  const keepStatus = existing ? existing.status : 'Completed';
+  db.entries=db.entries.filter(e=>!(e.accountId===accountId&&e.month===cm));
+  db.entries.push({id:uid(),accountId,month:cm,price:parseFloat(price),fleetRows,notes:g('f-notes'),status:keepStatus,completedAt:new Date().toISOString()});
+  save(); closeModal(); render();
+}
+function setEntryStatus(accountId, status) {
+  const cm=currentMonth();
+  const entry=db.entries.find(e=>e.accountId===accountId&&e.month===cm);
+  if(entry) { entry.status=status; save(); render(); }
+}
+
+function uncompleteEntry(accountId) {
+  const cm=currentMonth();
+  db.entries=db.entries.filter(e=>!(e.accountId===accountId&&e.month===cm));
+  save(); render();
+}
+
+function renderRevenue() {
+  const months=allMonths();
+  const allTimeR=db.entries.filter(e=>e.status==='Paid').reduce((s,e)=>s+(parseFloat(e.price)||0),0);
+  const allTimeJ=db.jobs.filter(j=>j.status==='Paid').reduce((s,j)=>s+(parseFloat(j.price)||0),0);
+  const cm=currentMonth();
+  // Pending invoices
+  const pendingEl=document.getElementById('pending-invoices');
+  if(pendingEl) {
+    const invoicedJobs=db.jobs.filter(j=>j.status==='Invoiced').sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+    const invoicedEntries=db.entries.filter(e=>e.status==='Invoiced');
+    const pendingTotal=invoicedJobs.reduce((s,j)=>s+(parseFloat(j.price)||0),0)+invoicedEntries.reduce((s,e)=>s+(parseFloat(e.price)||0),0);
+    const totalCount=invoicedJobs.length+invoicedEntries.length;
+    if(!totalCount) {
+      pendingEl.innerHTML='<div class="empty" style="padding:16px;"><p>No pending invoices.</p></div>';
+    } else {
+      const entryCards=invoicedEntries.map(e=>{
+        const a=db.accounts.find(x=>x.id===e.accountId);
+        const c=db.customers.find(x=>x.id===(a?a.customerId:''));
+        return `<div class="card"><div class="card-row">
+          <div style="flex:1;">
+            <div class="card-title">${escH(c?c.name:'Unknown')} <span class="badge badge-purple">Recurring</span></div>
+            <div class="card-sub">${escH(a?a.services:'')} · ${e.month}</div>
+            ${e.fleetRows&&e.fleetRows.length?`<div class="note-text" style="font-style:normal;">${e.fleetRows.map(r=>`${r.qty}× ${r.type} (${r.svc}) @ $${r.rate}`).join(' · ')}</div>`:''}
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-sm btn-green" onclick="setEntryStatus('${e.accountId}','Paid')">Mark paid</button>
+            <div class="checklist-price">$${parseFloat(e.price).toLocaleString()}</div>
+          </div>
+        </div></div>`;
+      }).join('');
+      pendingEl.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span style="font-size:13px;color:#666;">${totalCount} invoice${totalCount!==1?'s':''} outstanding</span>
+        <span style="font-size:15px;font-weight:700;color:#b45309;">$${pendingTotal.toLocaleString()} pending</span>
+      </div>`+invoicedJobs.map(j=>buildJobCard(j,false)).join('')+entryCards;
+    }
+  }
+
+  const statsEl=document.getElementById('rev-stats');
+  const pendingAmt=db.jobs.filter(j=>j.status==='Invoiced').reduce((s,j)=>s+(parseFloat(j.price)||0),0)+db.entries.filter(e=>e.status==='Invoiced').reduce((s,e)=>s+(parseFloat(e.price)||0),0);
+  if(statsEl) statsEl.innerHTML=`
+    <div class="stat"><div class="stat-label">All-time revenue</div><div class="stat-val">$${(allTimeR+allTimeJ).toLocaleString()}</div><div class="stat-sub">$${allTimeR.toLocaleString()} recurring · $${allTimeJ.toLocaleString()} one-off</div></div>
+    <div class="stat"><div class="stat-label">This month</div><div class="stat-val">$${(recurRevForMonth(cm)+jobRevForMonth(cm)).toLocaleString()}</div><div class="stat-sub">${monthLabel(cm)}</div></div>
+    <div class="stat"><div class="stat-label">Pending invoices</div><div class="stat-val" style="color:#b45309;">$${pendingAmt.toLocaleString()}</div></div>
+    <div class="stat"><div class="stat-label">Recurring accounts</div><div class="stat-val">${db.accounts.filter(a=>a.active!==false).length}</div></div>
+  `;
+  const gridEl=document.getElementById('month-grid');
+  if(!gridEl) return;
+  if(!months.length){gridEl.innerHTML='<p style="font-size:13px;color:#aaa;">No revenue recorded yet.</p>';return;}
+  gridEl.innerHTML=months.map(m=>{
+    const rec=recurRevForMonth(m), jobs=jobRevForMonth(m);
+    return `<div class="month-tile ${m===cm?'current':''}" onclick="showMonthDetail('${m}')">
+      <div class="month-tile-label">${m===cm?'▶ ':''}${monthLabel(m)}</div>
+      <div class="month-tile-val">$${(rec+jobs).toLocaleString()}</div>
+      <div class="month-tile-sub">$${rec.toLocaleString()} recur · $${jobs.toLocaleString()} one-off</div>
+    </div>`;
+  }).join('');
+}
+
+function showMonthDetail(ym) {
+  const el=document.getElementById('month-detail');
+  if(!el) return;
+  const entries=db.entries.filter(e=>e.month===ym);
+  const jobs=db.jobs.filter(j=>j.status==='Paid'&&(j.date||'').slice(0,7)===ym);
+  let html=`<hr class="divider"><div class="section-title">${monthLabel(ym)} — detail</div>`;
+  if(entries.length) {
+    html+=`<div class="section-title" style="margin-top:12px;">Recurring</div>`;
+    html+=entries.map(e=>{
+      const a=db.accounts.find(x=>x.id===e.accountId);
+      return `<div class="card"><div class="card-row"><div style="flex:1;">
+        <div class="card-title">${escH(custName(a?a.customerId:''))} <span class="badge badge-purple">Recurring</span></div>
+        <div class="card-sub">${escH(a?a.services:'')}</div>
+        ${e.fleetRows&&e.fleetRows.length?`<div class="note-text" style="font-style:normal;">${e.fleetRows.map(r=>`${r.qty}× ${r.type} (${r.svc}) @ $${r.rate}`).join(' · ')}</div>`:''}
+        ${e.notes?`<div class="note-text">${escH(e.notes)}</div>`:''}
+      </div><div class="checklist-price">$${parseFloat(e.price).toLocaleString()}</div></div></div>`;
+    }).join('');
+  }
+  if(jobs.length) {
+    html+=`<div class="section-title" style="margin-top:12px;">One-off jobs</div>`;
+    html+=jobs.map(j=>buildJobCard(j,true)).join('');
+  }
+  if(!entries.length&&!jobs.length) html+='<div class="empty"><p>No revenue recorded for this month.</p></div>';
+  el.innerHTML=html;
+  el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// Fleet builder
+function fleetRowHtml(row,idx) {
+  const tOpts=FLEET_TYPES.map(t=>`<option ${row&&row.type===t?'selected':''}>${t}</option>`).join('');
+  const sOpts=FLEET_SVCS.map(s=>`<option ${row&&row.svc===s?'selected':''}>${s}</option>`).join('');
+  return `<div class="fleet-row" id="frow-${idx}">
+    <select onchange="calcFleetTotal()">${tOpts}</select>
+    <input type="number" min="1" value="${row?row.qty:1}" placeholder="Qty" oninput="calcFleetTotal()">
+    <select onchange="calcFleetTotal()">${sOpts}</select>
+    <input type="number" min="0" step="0.01" value="${row?row.rate:''}" placeholder="$/unit" oninput="calcFleetTotal()">
+    <button class="btn-remove" onclick="removeFleetRow(this)">×</button>
+  </div>`;
+}
+function addFleetRow(row=null) {
+  const c=document.getElementById('fleet-rows'); if(!c) return;
+  const idx=fleetRowCount++;
+  const d=document.createElement('div'); d.innerHTML=fleetRowHtml(row,idx);
+  c.appendChild(d.firstElementChild); calcFleetTotal();
+}
+function removeFleetRow(btn) { const row=btn.closest('.fleet-row'); if(row)row.remove(); calcFleetTotal(); }
+function calcFleetTotal() {
+  let total=0;
+  document.querySelectorAll('[id^="frow-"]').forEach(row=>{
+    const inputs=row.querySelectorAll('input[type=number]');
+    total+=(parseFloat(inputs[0].value)||0)*(parseFloat(inputs[1].value)||0);
+  });
+  const el=document.getElementById('fleet-total');
+  if(el) el.textContent='$'+total.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const pe=document.getElementById('f-price'); if(pe&&total>0) pe.value=total.toFixed(2);
+}
+function getFleetRows() {
+  return [...document.querySelectorAll('[id^="frow-"]')].map(row=>{
+    const sel=row.querySelectorAll('select'), inp=row.querySelectorAll('input[type=number]');
+    return {type:sel[0].value,qty:parseFloat(inp[0].value)||1,svc:sel[1].value,rate:parseFloat(inp[1].value)||0};
+  });
+}
+function toggleFleetBuilder() {
+  const checked=Array.from(document.querySelectorAll('#f-svcs input:checked')).map(cb=>cb.value);
+  const b=document.getElementById('fleet-builder'); if(!b) return;
+  b.style.display=checked.includes('Fleet wash')?'block':'none';
+}
+function toggleAccountFleet() {
+  const checked=document.getElementById('f-fleet')&&document.getElementById('f-fleet').checked;
+  const b=document.getElementById('fleet-builder'); if(!b) return;
+  b.style.display=checked?'block':'none';
+  if(checked&&document.querySelectorAll('[id^="frow-"]').length===0) addFleetRow();
+}
+
+// Modals
+function openModal(type,id=null,prefillCust=null) {
+  modalType=type; editId=id; fleetRowCount=0;
+  const mc=document.getElementById('modal-content');
+  if(type==='customer') mc.innerHTML=customerForm(id);
+  else if(type==='job') mc.innerHTML=jobForm(id,prefillCust);
+  else if(type==='account') mc.innerHTML=accountForm(id);
+  document.getElementById('modal-bg').classList.add('open');
+  setTimeout(()=>{
+    if(type==='job') {
+      const j=id?db.jobs.find(x=>x.id===id):null;
+      const sel=j?(Array.isArray(j.services)?j.services:(j.service?[j.service]:[])):[];
+      if(sel.includes('Fleet wash')) {
+        const b=document.getElementById('fleet-builder'); if(b) b.style.display='block';
+        const rows=j&&j.fleetRows?j.fleetRows:[];
+        rows.length?rows.forEach(r=>addFleetRow(r)):addFleetRow();
+      }
+    }
+    if(type==='account') {
+      const a=id?db.accounts.find(x=>x.id===id):null;
+      if(a&&(a.services||'').toLowerCase().includes('fleet')) {
+        const b=document.getElementById('fleet-builder'); if(b) b.style.display='block';
+        const rows=a.defaultFleetRows||[];
+        rows.length?rows.forEach(r=>addFleetRow(r)):addFleetRow();
+      }
+    }
+  },50);
+}
+function closeModal() { document.getElementById('modal-bg').classList.remove('open'); editId=null; modalType=null; }
+function closeModalBg(e) { if(e.target===document.getElementById('modal-bg')) closeModal(); }
+
+function customerForm(id) {
+  const c=id?db.customers.find(x=>x.id===id):null;
+  const v=k=>escH(c?(c[k]||''):'').replace(/&quot;/g,'"');
+  return `<h3>${c?'Edit customer':'New customer'}</h3>
+    <div class="field-row">
+      <div class="field"><label>Full name <span class="required">*</span></label><input id="f-name" value="${v('name')}" placeholder="Jane Smith"></div>
+      <div class="field"><label>Company</label><input id="f-company" value="${v('company')}" placeholder="Acme LLC"></div>
+    </div>
+    <div class="field"><label>Type</label><select id="f-type"><option value="">Select...</option>${['Residential','Commercial','Fleet','Recurring'].map(t=>`<option ${c&&c.type===t?'selected':''}>${t}</option>`).join('')}</select></div>
+    <div class="field-row">
+      <div class="field"><label>Phone</label><input id="f-phone" value="${v('phone')}" placeholder="(816) 555-0100"></div>
+      <div class="field"><label>Email</label><input id="f-email" value="${v('email')}"></div>
+    </div>
+    <div class="field"><label>Address</label><input id="f-address" value="${v('address')}" placeholder="123 Main St"></div>
+    <div class="field-row">
+      <div class="field"><label>City</label><input id="f-city" value="${v('city')}" placeholder="Overland Park"></div>
+      <div class="field"><label>Zip</label><input id="f-zip" value="${v('zip')}" placeholder="66210"></div>
+    </div>
+    <div class="field"><label>Notes</label><textarea id="f-notes">${c?(c.notes||''):''}</textarea></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCustomer()">Save customer</button>
+    </div>`;
+}
+function saveCustomer() {
+  const name=g('f-name'); if(!name){alert('Name is required.');return;}
+  const data={name,company:g('f-company'),type:g('f-type'),phone:g('f-phone'),email:g('f-email'),address:g('f-address'),city:g('f-city'),zip:g('f-zip'),notes:g('f-notes')};
+  if(editId) Object.assign(db.customers.find(x=>x.id===editId),data);
+  else db.customers.push({id:uid(),...data});
+  save(); closeModal(); render();
+}
+function deleteCustomer(id) {
+  
+  db.customers=db.customers.filter(c=>c.id!==id);
+  db.jobs=db.jobs.filter(j=>j.customerId!==id);
+  const aids=db.accounts.filter(a=>a.customerId===id).map(a=>a.id);
+  db.accounts=db.accounts.filter(a=>a.customerId!==id);
+  db.entries=db.entries.filter(e=>!aids.includes(e.accountId));
+  save(); render();
+}
+
+function jobForm(id,prefillCust=null) {
+  const j=id?db.jobs.find(x=>x.id===id):null;
+  const v=k=>j?(j[k]||''):'';
+  const sel=j?(Array.isArray(j.services)?j.services:(j.service?[j.service]:[])):[];
+  const custOpts=db.customers.map(c=>`<option value="${c.id}" ${(j&&j.customerId===c.id)||(prefillCust&&prefillCust===c.id)?'selected':''}>${escH(c.name)}${c.company?' ('+escH(c.company)+')':''}</option>`).join('');
+  const today=new Date().toISOString().slice(0,10);
+  const svcBoxes=SERVICES.map(s=>`<label><input type="checkbox" value="${s}" ${sel.includes(s)?'checked':''} onchange="toggleFleetBuilder()"> ${s}</label>`).join('');
+  const isFleet=sel.includes('Fleet wash');
+  return `<h3>${j?'Edit job':'New one-off job'}</h3>
+    <div class="field"><label>Customer <span class="required">*</span></label><select id="f-cust"><option value="">Select...</option>${custOpts}</select></div>
+    <div class="field"><label>Services <span class="required">*</span></label><div class="svc-grid" id="f-svcs">${svcBoxes}</div></div>
+    <div class="fleet-builder" id="fleet-builder" style="display:${isFleet?'block':'none'}">
+      <div class="fleet-header">Fleet vehicles</div>
+      <div class="fleet-row fleet-row-head"><span>Vehicle type</span><span>Qty</span><span>Service</span><span>$/unit</span><span></span></div>
+      <div id="fleet-rows"></div>
+      <button class="btn btn-sm" style="margin-top:4px;" onclick="addFleetRow()">+ Add vehicle type</button>
+      <div class="fleet-total-row"><span class="fleet-total-label">Total:</span><span class="fleet-total-val" id="fleet-total">$0.00</span></div>
+    </div>
+    <div class="field"><label>Status</label><select id="f-status">${STATUSES.map(s=>`<option ${(j?j.status:'Scheduled')===s?'selected':''}>${s}</option>`).join('')}</select></div>
+    <div class="field-row">
+      <div class="field"><label>Date</label><input type="date" id="f-date" value="${v('date')||today}"></div>
+      <div class="field"><label>Price ($)</label><input type="number" id="f-price" value="${v('price')}" placeholder="0" min="0"></div>
+    </div>
+    <div class="field"><label>Scope / sq ft</label><input id="f-sqft" value="${v('sqft')}" placeholder="e.g. 2,400 sq ft driveway"></div>
+    <div class="field"><label>Notes</label><textarea id="f-notes">${v('notes')}</textarea></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveJob()">Save job</button>
+    </div>`;
+}
+function saveJob() {
+  const customerId=g('f-cust'); const services=Array.from(document.querySelectorAll('#f-svcs input:checked')).map(cb=>cb.value);
+  if(!customerId){alert('Select a customer.');return;} if(!services.length){alert('Select at least one service.');return;}
+  const fleetRows=services.includes('Fleet wash')?getFleetRows():[];
+  const data={customerId,services,service:services[0],fleetRows,status:g('f-status')||'Scheduled',date:g('f-date'),price:g('f-price'),sqft:g('f-sqft'),notes:g('f-notes')};
+  if(editId) Object.assign(db.jobs.find(x=>x.id===editId),data);
+  else db.jobs.push({id:uid(),...data});
+  save(); closeModal(); render();
+}
+function deleteJob(id) { db.jobs=db.jobs.filter(j=>j.id!==id); save(); render(); }
+
+function accountForm(id) {
+  const a=id?db.accounts.find(x=>x.id===id):null;
+  const v=k=>a?(a[k]||''):'';
+  const custOpts=db.customers.map(c=>`<option value="${c.id}" ${a&&a.customerId===c.id?'selected':''}>${escH(c.name)}${c.company?' ('+escH(c.company)+')':''}</option>`).join('');
+  const isFleet=a&&(a.services||'').toLowerCase().includes('fleet');
+  return `<h3>${a?'Edit recurring account':'New recurring account'}</h3>
+    <p style="font-size:12px;color:#888;margin-bottom:16px;">Set a template — you'll adjust vehicles and price each month when checking it off.</p>
+    <div class="field"><label>Customer <span class="required">*</span></label><select id="f-cust"><option value="">Select...</option>${custOpts}</select></div>
+    <div class="field"><label>Services</label><input id="f-services" value="${escH(v('services'))}" placeholder="e.g. Fleet wash, Exterior only"></div>
+    <div class="field"><label>Frequency</label><select id="f-frequency"><option value="">Select...</option>${FREQUENCIES.map(f=>`<option ${v('frequency')===f?'selected':''}>${f}</option>`).join('')}</select></div>
+    <div class="field"><label>Default price ($)</label><input type="number" id="f-price" value="${v('defaultPrice')}" placeholder="0" min="0" oninput="calcFleetTotal()"></div>
+    <div class="field"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="f-fleet" style="width:15px;height:15px;accent-color:#1a1a18;" ${isFleet?'checked':''} onchange="toggleAccountFleet()"> Default fleet breakdown (optional)</label></div>
+    <div id="fleet-builder" style="display:${isFleet?'block':'none'}" class="fleet-builder">
+      <div class="fleet-header">Default vehicle lineup</div>
+      <div class="fleet-row fleet-row-head"><span>Vehicle type</span><span>Qty</span><span>Service</span><span>$/unit</span><span></span></div>
+      <div id="fleet-rows"></div>
+      <button class="btn btn-sm" style="margin-top:4px;" onclick="addFleetRow()">+ Add vehicle type</button>
+      <div class="fleet-total-row"><span class="fleet-total-label">Total:</span><span class="fleet-total-val" id="fleet-total">$0.00</span></div>
+    </div>
+    <div class="field"><label>Notes</label><textarea id="f-notes">${v('notes')}</textarea></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveAccount()">Save account</button>
+    </div>`;
+}
+function saveAccount() {
+  const customerId=g('f-cust'); if(!customerId){alert('Select a customer.');return;}
+  const hasFleet=document.getElementById('f-fleet')&&document.getElementById('f-fleet').checked;
+  const defaultFleetRows=hasFleet?getFleetRows():[];
+  const data={customerId,services:g('f-services'),frequency:g('f-frequency'),defaultPrice:g('f-price'),defaultFleetRows,notes:g('f-notes'),active:true};
+  if(editId) Object.assign(db.accounts.find(x=>x.id===editId),data);
+  else db.accounts.push({id:uid(),...data});
+  save(); closeModal(); render();
+}
+function deleteAccount(id) {  db.accounts=db.accounts.filter(a=>a.id!==id); save(); render(); }
+
+function exportData() {
+  const cell=v=>'"'+(v||'').toString().replace(/"/g,'""')+'"';
+  const cr=[['name','company','type','phone','email','address','city','zip','notes']];
+  db.customers.forEach(c=>cr.push([c.name,c.company,c.type,c.phone,c.email,c.address,c.city,c.zip,c.notes].map(cell)));
+  const jr=[['customer','service','status','date','price','sqft','notes']];
+  db.jobs.forEach(j=>{ const c=db.customers.find(x=>x.id===j.customerId)||{}; jr.push([c.name,(Array.isArray(j.services)?j.services.join('; '):j.service||''),j.status,j.date,j.price,j.sqft,j.notes].map(cell)); });
+  const er=[['customer','services','frequency','month','price','notes']];
+  db.entries.forEach(e=>{ const a=db.accounts.find(x=>x.id===e.accountId)||{}; const c=db.customers.find(x=>x.id===a.customerId)||{}; er.push([c.name,a.services,a.frequency,e.month,e.price,e.notes].map(cell)); });
+  const csv='CUSTOMERS\n'+cr.map(r=>r.join(',')).join('\n')+'\n\nONE-OFF JOBS\n'+jr.map(r=>r.join(',')).join('\n')+'\n\nRECURRING ENTRIES\n'+er.map(r=>r.join(',')).join('\n');
+  const mc=document.getElementById('modal-content');
+  mc.innerHTML=`<h3>Export data</h3>
+    <p style="font-size:13px;color:#666;margin-bottom:12px;">Click <b>Copy all</b>, paste into Notepad, save as <b>crm.csv</b>, then open in Excel.</p>
+    <textarea id="csv-out" style="width:100%;height:260px;font-family:monospace;font-size:11px;border:1px solid #ddd;border-radius:8px;padding:10px;resize:vertical;" readonly>${csv}</textarea>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Close</button>
+      <button class="btn btn-primary" onclick="document.getElementById('csv-out').select();document.execCommand('copy');this.textContent='Copied!';">Copy all</button>
+    </div>`;
+  document.getElementById('modal-bg').classList.add('open');
+  modalType='export';
+}
+
+document.addEventListener('click', function(e) {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const action = btn.dataset.action;
+  const id = btn.dataset.id;
+  if (action === 'delete-job') deleteJob(id);
+  if (action === 'edit-job') openModal('job', id);
+  if (action === 'paid-job') markJobPaid(id);
+  if (action === 'invoice-job') markJobInvoiced(id);
+});
+
+load(); render(); loadFromCloud();
+</script>
+</body>
+</html>
